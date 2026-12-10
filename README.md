@@ -41,20 +41,21 @@ Open http://localhost:3000. With no environment variables set, the app uses a lo
 
 Optional: copy `.env.example` to `.env.local` and fill in any values you need — `SESSION_SECRET`, Turso credentials, OAuth client IDs/secrets, and `RESEND_API_KEY` for real password-reset emails (without it, reset links are only logged to the server console).
 
-## Deployment (Vercel + Turso)
+## Deployment (Netlify + Turso)
 
 1. **Database:** create a free Turso database and copy its credentials:
    - Install the CLI: `npm i -g turso`, then `turso auth login` and `turso db create todo-app`
    - Or use the Turso dashboard (turso.tech) → create a database → copy the URL and auth token
-2. **Vercel:** import this repo in Vercel (or run `npx vercel`). In **Project → Settings → Environment Variables**, add:
+2. **Netlify:** import this repo in Netlify (netlify.com → Add new site → Import an existing project → pick the GitHub repo). Netlify auto-detects Next.js — no config file needed. Then in **Site configuration → Environment variables**, add:
    - `TURSO_DATABASE_URL` = your Turso database URL (looks like `libsql://<db>-<org>.turso.io`)
    - `TURSO_AUTH_TOKEN` = your Turso auth token
    - `SESSION_SECRET` = a long random string (e.g. `openssl rand -hex 32`)
-   Apply them to Production (and Preview if desired), then **redeploy**.
+   - Optional: `GITHUB_CLIENT_ID`/`GITHUB_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`, `RESEND_API_KEY`/`RESEND_FROM` to enable OAuth buttons and real password-reset emails
+   Env vars apply to new deploys — trigger a redeploy after adding them.
 3. Tables and migrations run automatically on first request — no manual DB setup needed.
-4. All traffic is HTTPS via the `*.vercel.app` domain.
+4. All traffic is HTTPS via the `*.netlify.app` domain.
 
-> **Note:** the app fails fast with a clear error if these env vars are missing in production — check the Vercel function logs if the deployed site errors.
+> **Note:** the app fails fast with a clear error if these env vars are missing in production — check **Deploys → your deploy → Functions → logs** if the deployed site errors.
 
 ## API overview
 
@@ -63,6 +64,10 @@ Optional: copy `.env.example` to `.env.local` and fill in any values you need �
 | POST | `/api/auth/signup` | Create account + session |
 | POST | `/api/auth/login` | Log in + session |
 | POST | `/api/auth/logout` | Clear session |
+| POST | `/api/auth/forgot` | Request password-reset email |
+| POST | `/api/auth/reset` | Set new password via reset token |
+| GET  | `/api/auth/oauth/:provider` | Start GitHub/Google OAuth |
+| GET  | `/api/auth/oauth/:provider/callback` | OAuth callback |
 | GET  | `/api/auth/me` | Current user |
 | GET/POST | `/api/lists` | List / create lists |
 | GET/PATCH/DELETE | `/api/lists/:id` | List detail / rename / delete |
@@ -74,6 +79,5 @@ Optional: copy `.env.example` to `.env.local` and fill in any values you need �
 ## Known issues
 
 - Drag-and-drop uses HTML5 drag events (mouse/touch); no keyboard reordering yet.
-- No password reset / OAuth yet (requires an email provider / OAuth app).
 - Shared links are unguessable tokens but cannot be revoked individually.
 - OAuth buttons only render when the corresponding env vars are configured; without `RESEND_API_KEY`, password-reset links are logged server-side instead of emailed.

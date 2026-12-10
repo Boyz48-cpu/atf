@@ -1,0 +1,87 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+
+type Mode = "login" | "signup";
+
+export default function AuthForm({ mode }: { mode: Mode }) {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const isLogin = mode === "login";
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/auth/${mode}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error ?? "Something went wrong");
+        return;
+      }
+      router.push("/");
+      router.refresh();
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <main className="auth-page">
+      <div className="auth-card">
+        <h1>{isLogin ? "Log in" : "Create your account"}</h1>
+        <p className="muted">
+          {isLogin ? "Welcome back." : "Sign up to start making lists."}
+        </p>
+        <form onSubmit={handleSubmit}>
+          <label htmlFor="email">Email or username</label>
+          <input
+            id="email"
+            type="text"
+            autoComplete="username"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+          <label htmlFor="password">Password</label>
+          <input
+            id="password"
+            type="password"
+            autoComplete={isLogin ? "current-password" : "new-password"}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            minLength={isLogin ? undefined : 8}
+          />
+          {error && (
+            <p className="error" role="alert">
+              {error}
+            </p>
+          )}
+          <button type="submit" className="btn primary" disabled={loading}>
+            {loading ? "Please wait…" : isLogin ? "Log in" : "Sign up"}
+          </button>
+        </form>
+        <p className="muted switch">
+          {isLogin ? "No account? " : "Already have an account? "}
+          <Link href={isLogin ? "/signup" : "/login"}>
+            {isLogin ? "Sign up" : "Log in"}
+          </Link>
+        </p>
+      </div>
+    </main>
+  );
+}

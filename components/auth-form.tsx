@@ -80,6 +80,7 @@ export default function AuthForm({
           <input
             id="email"
             type="text"
+            placeholder="you@example.com"
             autoComplete="username"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -89,6 +90,7 @@ export default function AuthForm({
           <input
             id="password"
             type="password"
+            placeholder={isLogin ? "Your password" : "At least 8 characters"}
             autoComplete={isLogin ? "current-password" : "new-password"}
             value={password}
             onChange={(e) => setPassword(e.target.value)}

@@ -47,6 +47,7 @@ export default function ResetForm({ token }: { token: string }) {
           <input
             id="password"
             type="password"
+            placeholder="At least 8 characters"
             autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -57,6 +58,7 @@ export default function ResetForm({ token }: { token: string }) {
           <input
             id="confirm"
             type="password"
+            placeholder="Repeat your password"
             autoComplete="new-password"
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}

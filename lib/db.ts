@@ -5,10 +5,15 @@ let schemaReady: Promise<void> | null = null;
 
 function getClient(): Client {
   if (!client) {
-    const url =
-      process.env.TURSO_DATABASE_URL ??
-      process.env.DATABASE_URL ??
-      "file:./todo.db";
+    const configuredUrl =
+      process.env.TURSO_DATABASE_URL ?? process.env.DATABASE_URL;
+    if (!configuredUrl && process.env.NODE_ENV === "production") {
+      throw new Error(
+        "Database is not configured. Set TURSO_DATABASE_URL and TURSO_AUTH_TOKEN " +
+          "environment variables (e.g. in the Vercel dashboard).",
+      );
+    }
+    const url = configuredUrl ?? "file:./todo.db";
     const authToken =
       process.env.TURSO_AUTH_TOKEN ?? process.env.DATABASE_AUTH_TOKEN;
     client = createClient(

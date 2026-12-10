@@ -11,8 +11,15 @@ export type SessionUser = {
 };
 
 function secretKey(): Uint8Array {
-  const secret =
-    process.env.SESSION_SECRET ?? "dev-only-insecure-secret-change-me";
+  const secret = process.env.SESSION_SECRET;
+  if (!secret) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error(
+        "SESSION_SECRET environment variable is required in production.",
+      );
+    }
+    return new TextEncoder().encode("dev-only-insecure-secret-change-me");
+  }
   return new TextEncoder().encode(secret);
 }
 

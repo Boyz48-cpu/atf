@@ -14,6 +14,8 @@ A minimal todo app with user accounts: sign up, create lists, add/edit/toggle/de
 ## Features
 
 - Email-or-username signup / login / logout with clear error messages
+- **Password reset by email** (Resend) — `/forgot-password` → emailed link → `/reset-password`; tokens are hashed, single-use, 1-hour expiry
+- **OAuth sign-in** with GitHub and/or Google — buttons appear automatically when `GITHUB_CLIENT_ID/SECRET` or `GOOGLE_CLIENT_ID/SECRET` are set; OAuth users are matched/created by email
 - Session persists across refreshes via httpOnly cookie
 - Signed-out visitors are redirected to `/login`; all API routes return 401
 - Create, rename, delete lists (with inline confirmation); per-list open-item counts
@@ -37,7 +39,7 @@ npm run dev
 
 Open http://localhost:3000. With no environment variables set, the app uses a local SQLite file (`./todo.db`) — no external services needed.
 
-Optional: copy `.env.example` to `.env.local` and set `SESSION_SECRET` (any long random string) and Turso credentials if you want a hosted database locally.
+Optional: copy `.env.example` to `.env.local` and fill in any values you need — `SESSION_SECRET`, Turso credentials, OAuth client IDs/secrets, and `RESEND_API_KEY` for real password-reset emails (without it, reset links are only logged to the server console).
 
 ## Deployment (Vercel + Turso)
 
@@ -74,3 +76,4 @@ Optional: copy `.env.example` to `.env.local` and set `SESSION_SECRET` (any long
 - Drag-and-drop uses HTML5 drag events (mouse/touch); no keyboard reordering yet.
 - No password reset / OAuth yet (requires an email provider / OAuth app).
 - Shared links are unguessable tokens but cannot be revoked individually.
+- OAuth buttons only render when the corresponding env vars are configured; without `RESEND_API_KEY`, password-reset links are logged server-side instead of emailed.

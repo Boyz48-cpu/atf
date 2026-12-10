@@ -5,8 +5,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 type Mode = "login" | "signup";
+type Providers = { github: boolean; google: boolean };
 
-export default function AuthForm({ mode }: { mode: Mode }) {
+export default function AuthForm({
+  mode,
+  providers = { github: false, google: false },
+}: {
+  mode: Mode;
+  providers?: Providers;
+}) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -14,6 +21,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
   const [loading, setLoading] = useState(false);
 
   const isLogin = mode === "login";
+  const hasOAuth = providers.github || providers.google;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -46,6 +54,27 @@ export default function AuthForm({ mode }: { mode: Mode }) {
         <p className="muted">
           {isLogin ? "Welcome back." : "Sign up to start making lists."}
         </p>
+        {hasOAuth && (
+          <>
+            <div className="oauth-buttons">
+              {providers.github && (
+                // eslint-disable-next-line @next/next/no-html-link-for-pages
+                <a className="btn oauth" href="/api/auth/oauth/github">
+                  Continue with GitHub
+                </a>
+              )}
+              {providers.google && (
+                // eslint-disable-next-line @next/next/no-html-link-for-pages
+                <a className="btn oauth" href="/api/auth/oauth/google">
+                  Continue with Google
+                </a>
+              )}
+            </div>
+            <div className="divider">
+              <span>or</span>
+            </div>
+          </>
+        )}
         <form onSubmit={handleSubmit}>
           <label htmlFor="email">Email or username</label>
           <input
@@ -75,6 +104,11 @@ export default function AuthForm({ mode }: { mode: Mode }) {
             {loading ? "Please wait…" : isLogin ? "Log in" : "Sign up"}
           </button>
         </form>
+        {isLogin && (
+          <p className="switch">
+            <Link href="/forgot-password">Forgot password?</Link>
+          </p>
+        )}
         <p className="muted switch">
           {isLogin ? "No account? " : "Already have an account? "}
           <Link href={isLogin ? "/signup" : "/login"}>

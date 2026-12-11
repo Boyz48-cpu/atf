@@ -111,6 +111,17 @@ export default function AuthForm({
             <Link href="/forgot-password">Forgot password?</Link>
           </p>
         )}
+        {isLogin && (
+          <div className="demo-box">
+            <p className="demo-title">Demo account</p>
+            <p>
+              Email: <code>judge@test.com</code>
+            </p>
+            <p>
+              Password: <code>password123</code>
+            </p>
+          </div>
+        )}
         <p className="muted switch">
           {isLogin ? "No account? " : "Already have an account? "}
           <Link href={isLogin ? "/signup" : "/login"}>
